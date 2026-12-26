@@ -9,14 +9,14 @@
 | 项目 | 最终值 |
 | --- | --- |
 | 版本 | 1.1.0.0（Liquid Glass Edition） |
-| 安装包 | [`artifacts/RandomDraw_1.1.0.0_x64.msix`](../artifacts/RandomDraw_1.1.0.0_x64.msix)，35,325,876 字节，构建于 2026-12-26 21:05:28 |
+| 安装包 | [GitHub Release v1.1.0 · RandomDraw_1.1.0.0_x64.msix](https://github.com/ksirf5621/RandomDraw/releases/download/v1.1.0/RandomDraw_1.1.0.0_x64.msix)，35,325,876 字节，构建于 2026-12-26 21:05:28 |
 | SHA-256 | `F7EF823EAE8D779083C53F47E9B1DFF50025E8FB0D50E0A4910241241605B601` |
 | 签名 | `CN=RandomDrawDev`，`Get-AuthenticodeSignature = Valid`；本机开发证书，非生产发布证书 |
 | 包身份 | `RandomDraw.Desktop_1.1.0.0_x64__3zq4vsfmbcxh4`，AUMID `RandomDraw.Desktop_3zq4vsfmbcxh4!App` |
 | 运行依赖 | Windows 11 x64；WebView2 Runtime（本机 159.0.4402.78）；.NET/Windows App Runtime 由打包项目提供 |
 | 最终验证 | 干净安装后 Idle 可读；点击「抽取」得到 29；关闭并重新启动后历史保留（1 条，29），证明打包资源与 LocalState 持久化均生效 |
 
-本机已安装该包并信任开发证书。重装同一版本但不同内容时，需先 `Remove-AppxPackage`；这会清除该包的 `LocalState`。安装命令与开发证书信任步骤见 [DEVELOPMENT.md](DEVELOPMENT.md) 和 [README](../README.md)。
+本机已安装该包并信任开发证书。重装同一版本但不同内容时，需先 `Remove-AppxPackage`；这会清除该包的 `LocalState`。安装步骤、公钥证书与发布流程见 [README](../README.md)、[DEVELOPMENT.md](DEVELOPMENT.md) 和 [MAINTAINING.md](../MAINTAINING.md)。
 
 ## 2. 最终架构：C# 权威 + React 显示
 

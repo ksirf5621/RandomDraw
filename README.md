@@ -11,8 +11,8 @@ RandomDraw 是一个 Windows 11 随机抽取桌面应用。**v1.1.0** 保留 C# 
 | 项目 | 当前交付 |
 | --- | --- |
 | 版本 | **1.1.0.0 · Liquid Glass Edition** |
-| 安装包 | [`artifacts/RandomDraw_1.1.0.0_x64.msix`](artifacts/RandomDraw_1.1.0.0_x64.msix) — 35,325,876 字节，SHA-256 `F7EF823EAE8D779083C53F47E9B1DFF50025E8FB0D50E0A4910241241605B601` |
-| 签名 | 本地开发证书 `CN=RandomDrawDev`，`Get-AuthenticodeSignature = Valid`；仅用于本机/本地测试 |
+| 安装包 | [GitHub Release v1.1.0 · RandomDraw_1.1.0.0_x64.msix](https://github.com/ksirf5621/RandomDraw/releases/download/v1.1.0/RandomDraw_1.1.0.0_x64.msix) — 35,325,876 字节，SHA-256 `F7EF823EAE8D779083C53F47E9B1DFF50025E8FB0D50E0A4910241241605B601` |
+| 签名 | 本地开发证书 `CN=RandomDrawDev`，`Get-AuthenticodeSignature = Valid`；公钥证书见 [Release 附件 devcert.cer](https://github.com/ksirf5621/RandomDraw/releases/download/v1.1.0/devcert.cer)；仅用于本地测试 |
 | 界面技术 | WinUI 3 宿主 **WebView2** + React 19.3.1 + **liquid-glass-react 1.1.1**；Vite 5.4.21 本地打包，无 CDN |
 | 核心 | C# `RandomDraw.Core`（加密随机源、Fisher–Yates、轮次规则）+ `MainViewModel` + `DrawAnimator`，与 v1.0 一致 |
 | 自动化测试 | .NET **68 / 68** 通过（Core 29 + Rendering 39）；前端 **5 / 5** 通过（bridge 3 + production bundle 2） |
@@ -43,10 +43,11 @@ RandomDraw 是一个 Windows 11 随机抽取桌面应用。**v1.1.0** 保留 C# 
 Start-Process explorer.exe -ArgumentList 'shell:AppsFolder\RandomDraw.Desktop_3zq4vsfmbcxh4!App'
 ```
 
-在另一台未信任证书的机器上，先信任 [`artifacts/devcert.cer`](artifacts/devcert.cer) 到当前用户或本机受信任存储（仅本地测试），再：
+在另一台机器上，先从 [Releases v1.1.0](https://github.com/ksirf5621/RandomDraw/releases/tag/v1.1.0) 下载 `RandomDraw_1.1.0.0_x64.msix` 与 `devcert.cer` 到同一目录。该证书是本地开发自签证书（到期 2027-12-26，仅在信任来源时使用）；用**管理员 PowerShell** 信任它并安装：
 
 ```powershell
-Add-AppxPackage -Path .\artifacts\RandomDraw_1.1.0.0_x64.msix
+certutil -addstore -f Root .\devcert.cer
+Add-AppxPackage -Path .\RandomDraw_1.1.0.0_x64.msix
 ```
 
 若要覆盖安装**同一版本号但内容不同**的包，Windows 会报 `0x80073CFB`，需先 `Stop-Process -Name RandomDraw.App` → `Remove-AppxPackage RandomDraw.Desktop` → `Add-AppxPackage`；移除会清空该包的 `LocalState`。从 v1.0.0 升级到 v1.1.0.0 已实测保留原历史/设置。该包是开发证书自签，公开分发前需换成受信任发布者证书（本次未配置生产签名）。
@@ -90,6 +91,7 @@ winapp package .\src\RandomDraw.App\RandomDraw.App.csproj -c Release --arch x64 
 | [架构](docs/ARCHITECTURE.md) / [开发指南](docs/DEVELOPMENT.md) / [设计系统](docs/DESIGN_SYSTEM.md) | v1.0 架构与指导；v1.1 变更见实现文档 |
 | [项目上下文](docs/PROJECT_CONTEXT.md) / [任务](docs/TASKS.md) / [变更日志](docs/CHANGELOG.md) | 历史状态 + v1.1 增补 |
 | [证据索引](docs/evidence/README.md) | 两版关键截图、原始性能/测试输出 |
+| [维护指南](MAINTAINING.md) | 版本号位置、构建/签名/发布流程、证书与更新注意事项、不可回归项 |
 
 ## 项目结构
 
@@ -106,7 +108,7 @@ RandomDraw/
 ├─ tools/generate_brand_assets.py
 ├─ docs/                     审计、研究、实现、设计、性能、证据
 ├─ （历史 prototype 实验原型已清理，不随交付；相关记录见实现文档）
-└─ artifacts/                最终 MSIX 与本地开发证书（.gitignore 排除）
+└─ artifacts/                本地构建输出（.gitignore 排除；正式安装包与公钥证书见 GitHub Releases）
 ```
 
 ## 验收摘要
