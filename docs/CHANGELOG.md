@@ -2,6 +2,46 @@
 
 本项目变更记录。日期使用本地日期（UTC+8）。只记录已经发生并验证的事。
 
+## [1.0.0] - 2026-12-26
+
+### Phase 7 · 最终交付与本机验收
+
+- 最终 Release x64 由 `winapp package` 签名打包：35,181,881 字节，SHA-256 `240E8EC1BF6EC1C656ABC3F91721D71C12E46D13FD1A7FF83EC503C0C7ECABD1`，`CN=RandomDrawDev` 开发证书，`Get-AuthenticodeSignature=Valid`。安装包与开发证书保留在 `artifacts/`（被 `.gitignore` 忽略）。
+- 修复 `MainPage.StartDraw` 中重复结果数误传：`DrawAnimator.Begin` 现接收结果值数量 `PendingResult.Values.Length` 而非选中格数；复测 1–2 范围、6 个允许重复结果时 `ResultCount=6`。
+- `MainPage.UpdateResultWell` 现在在对话框打开时禁用 `CopyResultButton`；Settings/History 关闭后通过低优先级调度把焦点还给 `PrimaryButton`，实测随后 Ctrl+Enter 可立即抽取。
+- History 初始焦点尝试（均未彻底修复有记录时的初始焦点）：`Opened` 事件、DispatcherQueueTimer 连续 Focus（40 ms × 12）、`ShowAsync` 后等待 140 ms × 5 并 Focus「完成」。最终行为：空历史初始焦点在「完成」；有历史时仍在「清空记录」；关闭后焦点恢复主按钮。作为已知 UX 债记录，不再继续迭代。
+- 增加对话框按钮派生样式（Primary 44 高，History 完成用主按钮样式）。实测 ContentDialog 底部按钮仍为 32 px 高，列入 `KNOWN_ISSUES.md`。
+- 重写 `App.xaml.cs` 为干净启动实现，移除全部临时 `OutputDebugString`/`TryLog` 诊断；最终源码无硬编码日志路径。
+- 最终验证：`dotnet test` 68/68（Core 29 + Rendering 39，~962 ms）；最终 MSIX Remove/Add-AppxPackage 安装后由 Explorer 启动 PID 352 / HWND 1181148；Ctrl+H 空历史焦点正确、关闭后 Ctrl+Enter 抽得 13、设置开关正常；最终遥测 Balanced 84 帧、平均 17.666 ms、P95 31.570 ms、最大 32.696 ms。
+- 证据清理：删除早期中稿与旧包截图/日志；最终重拍 `release-final-idle.png`、`release-final-result.png`、`release-final-settings.png`、`release-final-history.png`、`release-history-empty-final.png`；保留 `release-compact-1280x720.png`、`soak-30draws.csv`、`final-tests.txt`、品牌母版/预览及阶段证据。索引见 `docs/evidence/README.md`。
+- 写齐并校对 README、USAGE、DESIGN_SYSTEM、ARCHITECTURE、DEVELOPMENT、PERFORMANCE、KNOWN_ISSUES，覆盖旧的 PROJECT_CONTEXT/TASKS/CHANGELOG 为本轮最终状态；修正 USAGE 中错误类名 `RandomNumberService` 为 `RandomDrawSession` + `CryptoRandomSource`、文档笔误以及 TileLayout API 描述。
+- 未解决/未验证项目明确保留在 `KNOWN_ISSUES.md` 和 `PERFORMANCE.md`：历史初始焦点、对话框按钮高度、Intel 核显实机、125%/150% DPI、严格 60 fps（本机 60 档约 57–59 fps）、GPUView/ETW、自适应降档真实触发、长时 soak、生产签名。
+
+## [0.4.0] - 2026-12-26
+
+### Phase 6 · 四档画质、遥测与实测
+
+- 增加 `QualityProfiles` 四档画像：Lite 30 fps（静态玻璃、2 层阴影、无光效）、Balanced 60 fps（静态、3 层）、High 60 fps（WinUI Acrylic 实时模糊、4 层、光扫）、Ultra 60 fps（Acrylic、5 层、光扫 + 最多 12 个光尘）。正式显示名：轻量 / 均衡 / 高画质 / 极致。
+- `HardwareProbe` 读取 CPU、逻辑核、物理内存、活动显示适配器、屏幕尺寸与 DPI（过滤远程/虚拟适配器，避免幽灵 Intel 项）；`QualityProfiles.Recommend` 给本机 Balanced；用户手动选择保存到 `settings.json`。
+- 设置对话框支持 Auto/四档和「减少动效」，并显示硬件摘要、自动推荐、最近 UI 节拍；`MainPage` 在接收「完成」后应用并切换静态/实时玻璃画刷。
+- `DrawAnimator` 以 CompositionTarget.Rendering 回调间隔记录帧节拍与 P95/Max、暂停/跳过/减少动效标志；持续慢帧健康检查可触发 `TryDegradeTier` 并最多降两档，**本机全部样本均未触发**。
+- 实测（安装版 Release）：Balanced 平均约 17.1–17.5 ms/帧、High 约 17.0 ms、Ultra 约 16.9–17.8 ms（UI 节拍约 57–59 fps，未严格 60）；Lite 约 34.5 ms/帧（约 29 fps，符合 30 上限）。这些是 UI 线程回调节拍，不是 GPU 时间戳；完整表格与限制见 `docs/PERFORMANCE.md`。
+- 30 连抽约 2 分钟稳定性记录：30/30 成功；工作集 146.5→155.1→150.7 MB；私有 67.1→74.9→69.9 MB；CPU 3.7→23.0 s；句柄 974→984；线程 26→30；未观察到单调内存增长；见 `docs/evidence/soak-30draws.csv`。不是数小时老化结论。
+- 实测并记录：暂停/继续（暂停帧 SHA-256 相同）、跳过、Esc、四档切换、减少动效（时间线 0 ms，RenderedFrames=1）、Ctrl+Enter/H/,、复制单值、历史清空/取消/确认、重启后历史与设置加载。发现并记录本机 `winapp run` 松散包 Low Integrity 无法写持久化存储的问题；最终以签名 MSIX（Medium Integrity）验收。
+
+## [0.3.0] - 2026-12-26
+
+### Phase 3–5 · 子午字盘 UI、Win2D 渲染与可中断动画
+
+- 设计方向确定为「Meridian Case / 子午字盘」：深色分层玻璃、石墨方块、瓷白选中面、黄铜 Signal Brass 刻度；采用 Bahnschrift 数字与 Segoe UI Variable/Microsoft YaHei UI；设计 token/规则/审查记录见 `docs/DESIGN_SYSTEM.md`。四个指定设计 Skill 通过 DSH 实际加载，子代理产出研究草稿 `docs/design-research-draft.md`（未被当作最终验收）。
+- 验证 Win2D 1.4.0 与 WinAppSDK 2.7.2/.NET 10 在真实 WinUI 3 应用中渲染 Canvas 字盘。Release 裁剪版启动崩溃定位并修复为无条件 `<PublishTrimmed>false</PublishTrimmed>`；保留 PublishReadyToRun。
+- 新增纯 C# `RandomDraw.Rendering`：`TileLayout`（11 列、最多 44 槽、画布保护）与 `TransitTimeline`（冻结结果的确定性时间线；扫光翻面/两次命中翻面/抬升/铜刻度/光尘；装饰种子独立）；39 个测试，加上 Core 共 68/68 通过。
+- 新增 App 层：`MainViewModel`（Idle/Rolling/Paused/Revealed、输入校验、不重复轮次、历史/设置、用后状态、有效档位、降档）、`Services`（Settings/History/Telemetry/AppStoragePaths/HardwareProbe）、`DrawAnimator`、`TilePlateRenderer`、`Themes/Design.xaml` 与完整 `MainPage`/`MainWindow`。
+- 重做 `MainWindow` 与 `MainPage`：自定义 WinUI TitleBar、1440×900 初始居中与 96 DPI 适配；左字盘舞台与右控制栏；44 个统一 Win2D 方块；范围/数量/模式/主次按钮/结果区/复制；设置、历史、重置确认对话框；紧凑布局 1280×720 实测；移除模板 `systemAIModels` capability 并改包身份为 `RandomDraw.Desktop` / `CN=RandomDrawDev`。
+- 品牌：新增 `tools/generate_brand_assets.py`，生成 7 字牌母版、AppIcon.ico/PNG 及全部 Windows tile/splash 素材；`AppIcon.png` 纳入 csproj，标题栏替换破损模板图标。
+- 结果与动画分离：`StartDraw` 先从 `RandomDrawSession` 取冻结结果，再构造时间线；扫光中的瞬态数字不进入结果/历史；暂停冻结帧、继续同一时间线、跳过/减少动效提交同一固定结果；历史仅在揭晓时追加一次，最多 100 条；设置 JSON 原子写入。
+- 修复编译问题：`MainViewModel.Changed` 是 `Action`（handler 无参）；`KeyboardAccelerator` 无 `Tag` 改用字典；`FontWeights` 属 `Microsoft.UI.Text`。修复遥测 ResultCount 问题（见 1.0.0）。
+
 ## [0.2.0] - 2026-12-26
 
 ### Phase 2 · 可验证的随机核心

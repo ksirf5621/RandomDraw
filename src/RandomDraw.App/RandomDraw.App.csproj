@@ -26,6 +26,7 @@
     <Content Include="Assets\Square44x44Logo.targetsize-48_altform-lightunplated.png" />
     <Content Include="Assets\StoreLogo.png" />
     <Content Include="Assets\Wide310x150Logo.scale-200.png" />
+    <Content Include="Assets\AppIcon.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -55,6 +56,10 @@
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinApp" Version="0.9.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RandomDraw.Core\RandomDraw.Core.csproj" />
+    <ProjectReference Include="..\RandomDraw.Rendering\RandomDraw.Rendering.csproj" />
   </ItemGroup>
 
   <!--

@@ -1,11 +1,555 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8"?>
 <Page
     x:Class="RandomDraw_App.MainPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:canvas="using:Microsoft.Graphics.Canvas.UI.Xaml">
+    xmlns:canvas="using:Microsoft.Graphics.Canvas.UI.Xaml"
+    RequestedTheme="Dark"
+    Background="Transparent">
 
-    <Grid>
-        <canvas:CanvasControl x:Name="SpikeCanvas" Draw="SpikeCanvas_Draw" />
+    <Grid x:Name="RootGrid">
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#0D1012" Offset="0" />
+                <GradientStop Color="#090B0D" Offset="0.52" />
+                <GradientStop Color="#0E1114" Offset="1" />
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <!-- Atmosphere: two slow, low-saturation radial washes give the glass something honest to transmit. -->
+        <Rectangle Fill="{StaticResource BrushAtmosphereWarm}" IsHitTestVisible="False" />
+        <Rectangle Fill="{StaticResource BrushAtmosphereSteel}" IsHitTestVisible="False" />
+
+        <Grid x:Name="LayoutRoot" Padding="32,16,32,24">
+            <Grid.RowDefinitions>
+                <RowDefinition x:Name="HeaderRowHeight" Height="64" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid x:Name="HeaderRow" Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    x:Name="TitleText"
+                    Text="随机抽取"
+                    FontFamily="{StaticResource FontDisplay}"
+                    FontSize="24"
+                    FontWeight="SemiBold"
+                    Foreground="{StaticResource BrushTextPrimary}"
+                    VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Button
+                        x:Name="HistoryButton"
+                        Style="{StaticResource GhostButtonStyle}"
+                        AutomationProperties.AutomationId="HistoryButton"
+                        AutomationProperties.Name="历史记录"
+                        ToolTipService.ToolTip="历史记录 (Ctrl+H)"
+                        Click="HistoryButton_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <FontIcon Glyph="&#xE81C;" FontSize="14" />
+                            <TextBlock Text="记录" FontSize="14" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        x:Name="SettingsButton"
+                        Style="{StaticResource GhostButtonStyle}"
+                        AutomationProperties.AutomationId="SettingsButton"
+                        AutomationProperties.Name="设置"
+                        ToolTipService.ToolTip="画质与动效 (Ctrl+,)"
+                        Click="SettingsButton_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <FontIcon Glyph="&#xE713;" FontSize="14" />
+                            <TextBlock Text="设置" FontSize="14" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <Grid x:Name="ContentGrid" Grid.Row="1" ColumnSpacing="24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition x:Name="RailColumn" Width="336" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Stage: the single focal plate. -->
+                <Border
+                    x:Name="StageGlass"
+                    Grid.Column="0"
+                    Background="{StaticResource BrushStageStatic}"
+                    BorderBrush="#24FFFFFF"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Grid x:Name="StageHeader" Padding="24,20,24,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="4">
+                                <TextBlock
+                                    Text="数字盘"
+                                    Style="{StaticResource SectionLabelStyle}"
+                                    FontSize="14" />
+                                <TextBlock x:Name="StageMeta" Style="{StaticResource CaptionStyle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Ellipse x:Name="StageStatusDot" Width="6" Height="6" Fill="{StaticResource BrushAccent}" VerticalAlignment="Center" />
+                                <TextBlock
+                                    x:Name="StageStatus"
+                                    Style="{StaticResource CaptionStyle}"
+                                    FontSize="12"
+                                    Foreground="{StaticResource BrushTextSecondary}"
+                                    VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                        <canvas:CanvasControl
+                            x:Name="PlateCanvas"
+                            Grid.Row="1"
+                            Margin="14,2,14,14"
+                            ClearColor="Transparent"
+                            IsHitTestVisible="False"
+                            Draw="PlateCanvas_Draw"
+                            SizeChanged="PlateCanvas_SizeChanged" />
+                    </Grid>
+                </Border>
+
+                <!-- Rail: the only place where input lives. Section order follows the draw ritual. -->
+                <Border
+                    x:Name="RailGlass"
+                    Grid.Column="1"
+                    Background="{StaticResource BrushRailStatic}"
+                    BorderBrush="#24FFFFFF"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="24">
+                    <Grid x:Name="RailGrid" RowSpacing="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Range -->
+                        <StackPanel Grid.Row="0" Spacing="8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="范围" Style="{StaticResource SectionLabelStyle}" />
+                                <TextBlock Grid.Column="1" Text="整数 · 最多 1,000,000" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center" FontSize="11" />
+                            </Grid>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox
+                                    x:Name="MinInput"
+                                    Style="{StaticResource NumericInputStyle}"
+                                    MaxLength="7"
+                                    AutomationProperties.AutomationId="MinInput"
+                                    AutomationProperties.Name="最小数字"
+                                    TextChanged="MinInput_TextChanged"
+                                    GotFocus="NumericInput_GotFocus"
+                                    LostFocus="NumericInput_LostFocus" />
+                                <TextBlock Grid.Column="1" Text="—" Foreground="{StaticResource BrushTextTertiary}" FontSize="14" VerticalAlignment="Center" />
+                                <TextBox
+                                    x:Name="MaxInput"
+                                    Grid.Column="2"
+                                    Style="{StaticResource NumericInputStyle}"
+                                    MaxLength="7"
+                                    AutomationProperties.AutomationId="MaxInput"
+                                    AutomationProperties.Name="最大数字"
+                                    TextChanged="MaxInput_TextChanged"
+                                    GotFocus="NumericInput_GotFocus"
+                                    LostFocus="NumericInput_LostFocus" />
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- Count -->
+                        <StackPanel Grid.Row="1" Spacing="8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="数量" Style="{StaticResource SectionLabelStyle}" />
+                                <TextBlock Grid.Column="1" Text="1–10,000" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center" FontSize="11" />
+                            </Grid>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="44" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="44" />
+                                </Grid.ColumnDefinitions>
+                                <Button
+                                    x:Name="DecreaseCountButton"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Width="44"
+                                    Padding="0"
+                                    AutomationProperties.AutomationId="DecreaseCountButton"
+                                    AutomationProperties.Name="减少抽取数量"
+                                    ToolTipService.ToolTip="减少数量"
+                                    Click="DecreaseCountButton_Click">
+                                    <FontIcon Glyph="&#xE738;" FontSize="11" />
+                                </Button>
+                                <TextBox
+                                    x:Name="CountInput"
+                                    Grid.Column="1"
+                                    Style="{StaticResource NumericInputStyle}"
+                                    MaxLength="5"
+                                    AutomationProperties.AutomationId="CountInput"
+                                    AutomationProperties.Name="抽取数量"
+                                    TextChanged="CountInput_TextChanged"
+                                    GotFocus="NumericInput_GotFocus"
+                                    LostFocus="NumericInput_LostFocus" />
+                                <Button
+                                    x:Name="IncreaseCountButton"
+                                    Grid.Column="2"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Width="44"
+                                    Padding="0"
+                                    AutomationProperties.AutomationId="IncreaseCountButton"
+                                    AutomationProperties.Name="增加抽取数量"
+                                    ToolTipService.ToolTip="增加数量"
+                                    Click="IncreaseCountButton_Click">
+                                    <FontIcon Glyph="&#xE710;" FontSize="11" />
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- Reserved validation line: no layout jump when an error appears. -->
+                        <TextBlock
+                            x:Name="ValidationText"
+                            Grid.Row="2"
+                            Height="34"
+                            VerticalAlignment="Top"
+                            FontFamily="{StaticResource FontUi}"
+                            FontSize="12"
+                            Foreground="{StaticResource BrushError}"
+                            TextWrapping="Wrap"
+                            MaxLines="2"
+                            AutomationProperties.LiveSetting="Polite" />
+
+                        <!-- No-repeat -->
+                        <StackPanel Grid.Row="3" Spacing="2">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="不重复抽取" Style="{StaticResource SectionLabelStyle}" VerticalAlignment="Center" />
+                                <ToggleSwitch
+                                    x:Name="UniqueToggle"
+                                    Grid.Column="1"
+                                    MinWidth="0"
+                                    HorizontalAlignment="Right"
+                                    OnContent="开"
+                                    OffContent="关"
+                                    FontFamily="{StaticResource FontUi}"
+                                    FontSize="12"
+                                    Foreground="{StaticResource BrushTextSecondary}"
+                                    AutomationProperties.AutomationId="UniqueToggle"
+                                    AutomationProperties.Name="不重复抽取"
+                                    Toggled="UniqueToggle_Toggled" />
+                            </Grid>
+                            <TextBlock x:Name="ModeCaption" Style="{StaticResource CaptionStyle}" />
+                        </StackPanel>
+
+                        <!-- Primary action -->
+                        <Button
+                            x:Name="PrimaryButton"
+                            Grid.Row="4"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            AutomationProperties.AutomationId="PrimaryButton"
+                            AutomationProperties.Name="开始抽取"
+                            Click="PrimaryButton_Click" />
+
+                        <!-- Secondary slot: one action or the trust line, never both. -->
+                        <Grid Grid.Row="5" Height="44">
+                            <Button
+                                x:Name="SecondaryButton"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                AutomationProperties.AutomationId="SecondaryButton"
+                                Click="SecondaryButton_Click" />
+                            <TextBlock
+                                x:Name="TrustLine"
+                                Text="本地随机 · 无需联网"
+                                Style="{StaticResource CaptionStyle}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontSize="12" />
+                        </Grid>
+
+                        <!-- Result well -->
+                        <Border
+                            x:Name="ResultWell"
+                            Grid.Row="6"
+                            MinHeight="144"
+                            Background="{StaticResource BrushResultWell}"
+                            BorderBrush="#18FFFFFF"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="16,12,16,14">
+                            <Grid RowSpacing="4">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                        <TextBlock
+                                            Text="本次结果"
+                                            FontFamily="{StaticResource FontUi}"
+                                            FontSize="13"
+                                            FontWeight="SemiBold"
+                                            Foreground="{StaticResource BrushTextSecondary}" />
+                                        <TextBlock x:Name="ResultMeta" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <Button
+                                        x:Name="CopyResultButton"
+                                        Grid.Column="1"
+                                        Style="{StaticResource GhostButtonStyle}"
+                                        Content="复制"
+                                        Height="38"
+                                        MinHeight="38"
+                                        Padding="10,0"
+                                        FontSize="12"
+                                        Margin="0,-8,-4,-8"
+                                        Visibility="Collapsed"
+                                        AutomationProperties.AutomationId="CopyResultButton"
+                                        AutomationProperties.Name="复制本次结果"
+                                        ToolTipService.ToolTip="复制全部结果"
+                                        Click="CopyResultButton_Click" />
+                                </Grid>
+
+                                <Grid Grid.Row="1">
+                                    <StackPanel x:Name="ResultEmpty" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+                                        <Rectangle Width="18" Height="2" RadiusX="1" RadiusY="1" Fill="{StaticResource BrushAccent}" Opacity="0.8" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                                        <TextBlock Text="等待揭晓" Style="{StaticResource DialogOptionTitleStyle}" Foreground="{StaticResource BrushTextSecondary}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="点击「抽取」开始" Style="{StaticResource CaptionStyle}" HorizontalAlignment="Center" />
+                                    </StackPanel>
+
+                                    <StackPanel x:Name="ResultPlaceholder" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4" Visibility="Collapsed">
+                                        <TextBlock x:Name="ResultPlaceholderTitle" Style="{StaticResource DialogOptionTitleStyle}" Foreground="{StaticResource BrushTextSecondary}" HorizontalAlignment="Center" />
+                                        <TextBlock x:Name="ResultPlaceholderHint" Style="{StaticResource CaptionStyle}" HorizontalAlignment="Center" />
+                                    </StackPanel>
+
+                                    <Grid x:Name="ResultDisplay" Visibility="Collapsed">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="*" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <Viewbox x:Name="HeroViewbox" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="280">
+                                            <TextBlock
+                                                x:Name="HeroText"
+                                                FontFamily="{StaticResource FontNumeric}"
+                                                FontSize="104"
+                                                FontWeight="SemiBold"
+                                                Foreground="{StaticResource BrushTextPrimary}"
+                                                TextAlignment="Center"
+                                                AutomationProperties.AutomationId="ResultValue"
+                                                AutomationProperties.LiveSetting="Polite" />
+                                        </Viewbox>
+                                        <ScrollViewer x:Name="MultiScroll" Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed">
+                                            <StackPanel x:Name="MultiPanel" Spacing="2" Margin="0,4,2,4" />
+                                        </ScrollViewer>
+                                        <TextBlock x:Name="OverflowHint" Grid.Row="1" Style="{StaticResource CaptionStyle}" HorizontalAlignment="Center" Margin="0,6,0,0" Visibility="Collapsed" />
+                                    </Grid>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- Screen-reader announcer (visually hidden; the result itself carries the live region). -->
+        <TextBlock
+            x:Name="Announcer"
+            Width="1"
+            Height="1"
+            Opacity="0"
+            IsHitTestVisible="False"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            AutomationProperties.LiveSetting="Polite" />
+
+        <!-- Settings -->
+        <ContentDialog
+            x:Name="SettingsDialog"
+            Title="画质与动效"
+            PrimaryButtonText="完成"
+            CloseButtonText="取消"
+            DefaultButton="Primary"
+            PrimaryButtonStyle="{StaticResource DialogPrimaryButtonStyle}"
+            CloseButtonStyle="{StaticResource DialogSecondaryButtonStyle}"
+            Background="#171C21"
+            Foreground="{StaticResource BrushTextPrimary}"
+            BorderBrush="#2AFFFFFF"
+            BorderThickness="1"
+            CornerRadius="8"
+            RequestedTheme="Dark">
+            <ScrollViewer MaxHeight="520" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="12" MinWidth="448">
+                    <TextBlock Text="画质" Style="{StaticResource SectionLabelStyle}" />
+                    <StackPanel Spacing="0">
+                        <RadioButton x:Name="QualityAutoRadio" GroupName="Quality" Tag="Auto" AutomationProperties.Name="自动（推荐）">
+                            <StackPanel Margin="0,1,0,3">
+                                <TextBlock Text="自动（推荐）" Style="{StaticResource DialogOptionTitleStyle}" />
+                                <TextBlock x:Name="AutoOptionDescription" Text="按本机硬件选择，并在界面帧节拍持续变慢时自动降一档。" Style="{StaticResource DialogOptionBodyStyle}" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="QualityUltraRadio" GroupName="Quality" Tag="Ultra" AutomationProperties.Name="极致 Ultra">
+                            <StackPanel Margin="0,1,0,3">
+                                <TextBlock Text="极致 · Ultra" Style="{StaticResource DialogOptionTitleStyle}" />
+                                <TextBlock Text="实时玻璃模糊、最柔和阴影、光扫与少量光尘。目标 60 帧。" Style="{StaticResource DialogOptionBodyStyle}" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="QualityHighRadio" GroupName="Quality" Tag="High" AutomationProperties.Name="高画质 High">
+                            <StackPanel Margin="0,1,0,3">
+                                <TextBlock Text="高画质 · High" Style="{StaticResource DialogOptionTitleStyle}" />
+                                <TextBlock Text="实时玻璃模糊、柔化阴影与光扫，减少次要效果。目标 60 帧。" Style="{StaticResource DialogOptionBodyStyle}" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="QualityBalancedRadio" GroupName="Quality" Tag="Balanced" AutomationProperties.Name="均衡 Balanced">
+                            <StackPanel Margin="0,1,0,3">
+                                <TextBlock Text="均衡 · Balanced" Style="{StaticResource DialogOptionTitleStyle}" />
+                                <TextBlock Text="静态分层玻璃、完整核心动画与适中阴影。目标 60 帧，可在负载下暂降。" Style="{StaticResource DialogOptionBodyStyle}" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="QualityLiteRadio" GroupName="Quality" Tag="Lite" AutomationProperties.Name="轻量 Lite">
+                            <StackPanel Margin="0,1,0,3">
+                                <TextBlock Text="轻量 · Lite" Style="{StaticResource DialogOptionTitleStyle}" />
+                                <TextBlock Text="关闭实时模糊与粒子，使用简化阴影，保留必要抽取动画。目标 30 帧。" Style="{StaticResource DialogOptionBodyStyle}" />
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                    <StackPanel Spacing="3">
+                        <TextBlock x:Name="SettingsHardwareText" Style="{StaticResource CaptionStyle}" Foreground="{StaticResource BrushTextSecondary}" />
+                        <TextBlock x:Name="SettingsAutoText" Style="{StaticResource CaptionStyle}" />
+                        <TextBlock x:Name="SettingsCadenceText" Style="{StaticResource CaptionStyle}" />
+                        <TextBlock Text="帧率为设计目标；界面帧节拍采样不等同于 GPU 硬件计时。" Style="{StaticResource CaptionStyle}" FontSize="11" />
+                    </StackPanel>
+                    <Border Height="1" Background="#16FFFFFF" />
+                    <Grid ColumnSpacing="20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="减少动效" Style="{StaticResource SectionLabelStyle}" />
+                            <TextBlock Text="跳过扫描与翻转，直接呈现已经确定的结果。" Style="{StaticResource CaptionStyle}" />
+                        </StackPanel>
+                        <ToggleSwitch
+                            x:Name="ReduceMotionToggle"
+                            Grid.Column="1"
+                            MinWidth="0"
+                            VerticalAlignment="Center"
+                            OnContent="开"
+                            OffContent="关"
+                            FontFamily="{StaticResource FontUi}"
+                            FontSize="12"
+                            Foreground="{StaticResource BrushTextSecondary}"
+                            AutomationProperties.AutomationId="ReduceMotionToggle"
+                            AutomationProperties.Name="减少动效" />
+                    </Grid>
+                    <Border Background="#11161A" BorderBrush="#1CFFFFFF" BorderThickness="1" CornerRadius="6" Padding="12,9">
+                        <TextBlock
+                            Text="RandomDraw 1.0.0 · 抽取结果在动画开始前由系统安全随机源确定。设置与历史仅保存在此设备。"
+                            Style="{StaticResource CaptionStyle}"
+                            FontSize="11" />
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </ContentDialog>
+
+        <!-- History -->
+        <ContentDialog
+            x:Name="HistoryDialog"
+            Title="抽取记录"
+            CloseButtonText="完成"
+            DefaultButton="Close"
+                CloseButtonStyle="{StaticResource DialogPrimaryButtonStyle}"
+            Background="#171C21"
+            Foreground="{StaticResource BrushTextPrimary}"
+            BorderBrush="#2AFFFFFF"
+            BorderThickness="1"
+            CornerRadius="8"
+            RequestedTheme="Dark">
+            <Grid MinWidth="472" MaxHeight="520" RowSpacing="10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock x:Name="HistorySubtitle" Style="{StaticResource CaptionStyle}" />
+                <Grid Grid.Row="1" MinHeight="120">
+                    <ScrollViewer x:Name="HistoryScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="356">
+                        <StackPanel x:Name="HistoryListPanel" Spacing="0" />
+                    </ScrollViewer>
+                    <StackPanel x:Name="HistoryEmpty" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4" Margin="0,32">
+                        <TextBlock Text="还没有记录" Style="{StaticResource DialogOptionTitleStyle}" Foreground="{StaticResource BrushTextSecondary}" HorizontalAlignment="Center" />
+                        <TextBlock Text="每一次揭晓的结果都会保存在这里。" Style="{StaticResource CaptionStyle}" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+                <Grid Grid.Row="2" MinHeight="44">
+                    <Button
+                        x:Name="ClearHistoryButton"
+                        Style="{StaticResource GhostButtonStyle}"
+                        Content="清空记录"
+                        Foreground="{StaticResource BrushError}"
+                        HorizontalAlignment="Left"
+                        Click="ClearHistoryButton_Click" />
+                    <StackPanel x:Name="ClearConfirmPanel" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed">
+                        <TextBlock Text="确定清空全部记录？" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center" />
+                        <Button x:Name="ConfirmClearHistoryButton" Style="{StaticResource SecondaryButtonStyle}" Content="清空" Padding="14,0" Height="38" MinHeight="38" Click="ConfirmClearHistoryButton_Click" />
+                        <Button x:Name="CancelClearHistoryButton" Style="{StaticResource GhostButtonStyle}" Content="取消" Height="38" MinHeight="38" Click="CancelClearHistoryButton_Click" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </ContentDialog>
+
+        <!-- Reset round confirmation -->
+        <ContentDialog
+            x:Name="ResetConfirmDialog"
+            Title="重置本轮？"
+            PrimaryButtonText="重置本轮"
+            CloseButtonText="取消"
+            DefaultButton="Close"
+            PrimaryButtonStyle="{StaticResource DialogPrimaryButtonStyle}"
+            CloseButtonStyle="{StaticResource DialogSecondaryButtonStyle}"
+            Background="#171C21"
+            Foreground="{StaticResource BrushTextPrimary}"
+            BorderBrush="#2AFFFFFF"
+            BorderThickness="1"
+            CornerRadius="8"
+            RequestedTheme="Dark">
+            <TextBlock
+                Text="本轮已抽取的数字会回到号码池，当前揭晓结果将被清除；历史记录会保留。"
+                Style="{StaticResource DialogOptionBodyStyle}"
+                FontSize="13"
+                Foreground="{StaticResource BrushTextSecondary}"
+                TextWrapping="Wrap"
+                MaxWidth="420" />
+        </ContentDialog>
     </Grid>
 </Page>

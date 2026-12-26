@@ -1,28 +1,21 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
-  xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  xmlns:systemai="http://schemas.microsoft.com/appx/manifest/systemai/windows10"
-  IgnorableNamespaces="uap uap10 rescap systemai">
+  IgnorableNamespaces="uap uap10 rescap">
 
   <Identity
-    Name="625F5A81-9E3B-45BA-AE01-B315FA222A8F"
-    Publisher="CN=AppPublisher"
+    Name="RandomDraw.Desktop"
+    Publisher="CN=RandomDrawDev"
     Version="1.0.0.0" />
 
-  <mp:PhoneIdentity PhoneProductId="625F5A81-9E3B-45BA-AE01-B315FA222A8F" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
-
   <Properties>
-    <DisplayName>RandomDraw.App</DisplayName>
-    <PublisherDisplayName>AppPublisher</PublisherDisplayName>
+    <DisplayName>RandomDraw</DisplayName>
+    <PublisherDisplayName>RandomDraw</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
-    <uap10:PackageIntegrity>
-      <uap10:Content Enforcement="on"/>
-    </uap10:PackageIntegrity>
   </Properties>
 
   <Dependencies>
@@ -37,21 +30,22 @@
   <Applications>
     <Application Id="App"
       Executable="$targetnametoken$.exe"
-      EntryPoint="$targetentrypoint$">
+      EntryPoint="$targetentrypoint$"
+      uap10:TrustLevel="mediumIL"
+      uap10:RuntimeBehavior="packagedClassicApp">
       <uap:VisualElements
-        DisplayName="RandomDraw.App"
-        Description="RandomDraw.App"
-        BackgroundColor="transparent"
+        DisplayName="RandomDraw"
+        Description="安静、精密的随机抽取工具"
+        BackgroundColor="#0C0E10"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">
         <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
-        <uap:SplashScreen Image="Assets\SplashScreen.png" />
+        <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#0C0E10" />
       </uap:VisualElements>
     </Application>
   </Applications>
 
   <Capabilities>
     <rescap:Capability Name="runFullTrust" />
-    <systemai:Capability Name="systemAIModels"/>
   </Capabilities>
 </Package>

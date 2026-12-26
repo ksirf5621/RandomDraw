@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\RandomDraw.Core\RandomDraw.Core.csproj" />
+    <ProjectReference Include="..\..\src\RandomDraw.Rendering\RandomDraw.Rendering.csproj" />
   </ItemGroup>
 
 </Project>

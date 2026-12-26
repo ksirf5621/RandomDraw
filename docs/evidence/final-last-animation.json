@@ -1,0 +1,19 @@
+{
+  "Timestamp": "2026-12-26T16:46:22.9583227+08:00",
+  "StartTier": "Balanced",
+  "EndTier": "Balanced",
+  "TargetFps": 60,
+  "ResultCount": 1,
+  "TileCount": 44,
+  "TimelineMs": 1470,
+  "ActiveMs": 1474.2845,
+  "RenderedFrames": 84,
+  "AverageFrameMs": 17.66599756097561,
+  "P95FrameMs": 31.569600000000005,
+  "MaxFrameMs": 32.6961,
+  "WasPaused": false,
+  "WasSkipped": false,
+  "WasReducedMotion": false,
+  "WasAdaptivelyReduced": false,
+  "Note": "UI-thread frame cadence sample between delivered CompositionTarget.Rendering frames; not a GPU timestamp."
+}
