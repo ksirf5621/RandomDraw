@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "RandomDraw.App (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "RandomDraw.App (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
