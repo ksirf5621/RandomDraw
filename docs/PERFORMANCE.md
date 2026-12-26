@@ -2,6 +2,8 @@
 
 > 结论先行：这台机器上，四档切换、动画与 30 连抽均实测可用；**60 目标档的 UI 线程帧节拍平均约 57–59 fps，没有达到严格 60 fps**；**没有在指定的 Intel HD Graphics 530 / UHD Graphics 630 上测试**，不能把这里的数字外推到目标核显。全部数字来自本机实际安装版或 Release Core 基准，见证据链接。
 
+> **v1.1.0 增补（2026-12-26 晚）**：本文以下数字是 **v1.0 Win2D 路径的 C# tick 基线**，不是 v1.1 的 WebView2 真实帧率。v1.1 的实测：Idle WebView rAF ≈59.9 fps；最终生产 bundle 默认 Auto→Balanced 动画真实 rAF **avg 21.77 ms≈46 fps（70 帧/1502.3 ms，P95 33.6 ms，max 200.2 ms）**；C# tick avg 18.74 ms（82 ticks/1499.7 ms，P95 31.14，max 34.0），未触发降档；此前未优化生产基线约 7 fps。测量文件 `evidence/liquid-glass-v11-perf-production.txt`，完整方法/四档折衷/未验证项见 [LIQUID_GLASS_IMPLEMENTATION.md](LIQUID_GLASS_IMPLEMENTATION.md) 第 4 节。v1.1 测得未达到 60 fps，High/Ultra 完整实时滤镜的最终性能未测。
+
 ## 1. 测试对象与环境
 
 | 项目 | 值 |

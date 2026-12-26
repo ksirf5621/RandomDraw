@@ -2,6 +2,17 @@
 
 本项目变更记录。日期使用本地日期（UTC+8）。只记录已经发生并验证的事。
 
+## [1.1.0] - 2026-12-26 · Liquid Glass Edition
+
+- 按用户要求实际使用 **liquid-glass-react 1.1.1**：新增 React 19 + Vite 前端 `src/RandomDraw.Glass/`，全部玻璃面板/按钮/开关/模态由真实 `<LiquidGlass>` 渲染；随机与业务仍由 C# `RandomDraw.Core` / `MainViewModel` / `DrawAnimator` 权威管理。
+- 新增 `GlassHostPage.xaml(.cs)`（WebView2）与 JSON bridge（state/frame + action）；WebView2 用显式 `CreateWithOptionsAsync(null,userDataDir,options)` + `EnsureCoreWebView2Async`，避免无参调用的 native crash。MainWindow 改导航到 GlassHostPage；v1.0 旧 MainPage/Win2D 保留编译但不再显示。
+- 新增 `GlassAssets` 生产包（本地 Vite 构建，无 CDN）；csproj 打包本地资产；版本升 1.1.0.0；移除 `systemAIModels`、使用开发证书签名的 MSIX。WinUI3 WebView2 不支持透明背景；实测后采用全窗口不透明 WebView2，并如实记录原 Win2D 字盘不再可见。
+- 新的 Liquid Glass 界面：背景氛围、Win2D 之外的原生 React 数字盘（11 列、瓷白命中/灰瓷已用、扫描线、翻牌与抬升）、范围/数量/不重复、设置（Auto/Lite/Balanced/High/Ultra、减少动效、硬件/采样/当前有效档）、历史（内联清空确认）、重置确认、结果区、复制、实时校验与错误、键盘快捷键 `Ctrl+Enter/Ctrl+H/Ctrl+,/Esc`、UIA/ARIA 标识。修复了 History 初始焦点（新界面为“完成”）与按钮过小等旧 v1 对话框问题。
+- 修复 v1.1 自测缺陷：嵌套 `.rail-slot .glass` 规则覆盖主按钮底色导致主按钮发暗（限定直接子级）；动画期间“直接揭晓”按钮被错误禁用（不再用 `inputsEnabled` 禁用它）；footer 文案从 Win2D 改为真实技术栈；重复抽取 `ResultCount` 已用结果值数量（原 v1 修复保留）。
+- 性能：真实 WebView rAF（生产 bundle）从基线约 7 fps 优化到默认 Balanced 约 46 fps（avg 21.77ms，P95 33.6ms，max 200.2ms）；C# tick 18.74ms（P95 31.14ms）。措施：stage/rail 内容移出 SVG filtered 子树；Tile `React.memo`；Lite/Balanced 在 rolling/paused 暂时撤下 SVG filter+backdrop-filter（静止恢复，High/Ultra 保留实时滤镜）。**未达 60 fps；High/Ultra/Lite 未在最终包逐档测；Intel 核显未测。**
+- 新增前端 Node 测试 5/5（bridge 通道/消息/状态帧订阅/坏消息；production bundle 结构/真实库标记/可访问 id/四档 fallback）；旧 .NET 测试仍 68/68。真实浏览器 rAF 仍通过 CDP 验收脚本测量，未回传 C# 遥测；C# `Note` 改为明确 “C# CompositionTarget.Rendering tick cadence; not WebView2 paint cadence or a GPU timestamp.”。
+- 最终包 `artifacts/RandomDraw_1.1.0.0_x64.msix`：35,325,876 字节，SHA-256 `F7EF823EAE8D779083C53F47E9B1DFF50025E8FB0D50E0A4910241241605B601`，Valid（CN=RandomDrawDev）。干净 Remove/Add 后 Explorer 启动 → 抽取 29 → 优雅关闭重启 → 历史仍为 1 条 29。新增文档 `LIQUID_GLASS_IMPLEMENTATION.md`，更新 README、LIQUID_GLASS_PROGRESS 及各文档 v1.1 提示。
+
 ## [1.0.0] - 2026-12-26
 
 ### Phase 7 · 最终交付与本机验收

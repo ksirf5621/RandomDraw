@@ -1,60 +1,72 @@
 # RandomDraw v1.1 Liquid Glass · 开发进度
 
-> 本项目每个阶段只维护这一份滚动进度记录；完整审计/研究在专门文档中。最后更新：2026-12-26。
+> 最后更新：2026-12-26（UTC+8）。v1.1.0 **已打包并安装验收**；完整实现/性能/限制见 [LIQUID_GLASS_IMPLEMENTATION.md](LIQUID_GLASS_IMPLEMENTATION.md)。
 
 ## 当前阶段
 
-- **Phase 0：项目与参考库审计、技术方案 —— 已完成。当前进入 Phase 2：独立 GlassLab 原型（按推荐路线 B，尚未改动主程序）。**
-- 当前版本：应用仍为 v1.0.0，提交基线 `654331e`；Phase 0 仅新增三份 Liquid Glass 文档，未改任何应用/测试源码，未安装任何依赖。按任务书“按阶段推进、先验证再实现”的授权，不自停在纸面，继续独立原型验证。
+- **Phase 0–7 本轮交付已完成（带明确限制）**：Phase 0 审计和研究初稿推荐原生路线 B；随后因用户纠正“不是还原复刻,是使用它的库”（m02329），改用真实 `liquid-glass-react`。实测 WinUI3 WebView2 不支持透明后，采用**全窗口不透明 WebView2 的 React 19 + 真实库**方案，C# 保持业务权威。
+- 最终包：`RandomDraw_1.1.0.0_x64.msix`，35,325,876 字节，SHA-256 `F7EF823EAE8D779083C53F47E9B1DFF50025E8FB0D50E0A4910241241605B601`，签名 Valid（CN=RandomDrawDev）；本机已卸载旧包、干净安装并验证。
+- 尚未 git commit v1.1 工作；最后提交为 e4afb57（Phase 0 文档）。
 
-## 已完成
+## 阶段状态
 
-- [x] 仓库状态与基线复核：`main` 干净，HEAD `654331e`；已安装 `RandomDraw.Desktop 1.0.0.0`（Developer 签名，Status Ok）。
-- [x] 现有工程、Core/Rendering/App/Tests 源码与关键实现审计；有界性与“不改随机/时间线/Win2D 字盘”约束已列明。
-- [x] 基线可复现性：`dotnet test` **68/68 通过**（0 失败）；Release x64 构建 **0 warnings / 0 errors**（增量约 65 s）；已安装 v1.0.0 启动并记录一次粗快照（PID 9612，Responding，WorkingSet64 127,254,528 B，PrivateMemorySize64 61,530,112 B）。**这不是正式稳态性能基线。**
-- [x] 参考库 clone、通读与参数实测（源码行号/公式）：结论是 **SVG `<filter>` + CSS backdrop-filter，`shader` 模式只是 JS Canvas2D 位移图生成，不是 WebGL**；其公开 props 默认/实际行为、局限已写入研究文档。
-- [x] WebView2 可行性：本机有 WebView2 Runtime 159.0.4402.78、Node v26.13.1/npm 11.20.0/pnpm 11.22.0，Windows App SDK 2.7.2 自带 WebView2 依赖；但 Microsoft Learn 明确 **WinUI 3 doesn't support transparent backgrounds**（无法透明叠加读取原生 WinUI/Win2D 背景）。React 未安装于仓库，未做原型。
-- [x] 原生替代可行性调研：Win2D 1.4.0 元数据中确认存在 `DisplacementMapEffect`、`GaussianBlurEffect`、`ColorMatrixEffect`、`BlendEffect`、`PixelShaderEffect`、`CanvasRenderTarget` 等类型（未运行验证）。
-- [x] A（WebView2+React）/ B（Win2D 原生） / C（混合）十维比较完成；**推荐 B**；Phase 2 独立原型验收计划和风险登记完成。
-- [x] 写出三份文档：
-  - `docs/LIQUID_GLASS_AUDIT.md`
-  - `docs/LIQUID_GLASS_RESEARCH.md`
-  - `docs/LIQUID_GLASS_PROGRESS.md`（本文件）
+| 阶段 | 状态 | 结果 |
+| --- | --- | --- |
+| Phase 0 项目审计 | ✅ | [LIQUID_GLASS_AUDIT.md](LIQUID_GLASS_AUDIT.md)：v1.0 基线 68 测试、Release 构建、Layout/性能限制 |
+| Phase 1 参考库研究 | ✅ 初稿，路线已被用户纠正 | [LIQUID_GLASS_RESEARCH.md](LIQUID_GLASS_RESEARCH.md) 精确记录了库不是 WebGL、props 公式、透明限制；当时推荐 B 的结论不采纳 |
+| Phase 2 原型验证 | ✅ 有结论 | 原生 Win2D GlassLab 被用户否决；WebLab 证明 WebView2 透明不可用；真实库 + WebView2 原型可运行。通过实测发现无参 EnsureCoreWebView2Async native crash，改用显式环境成功 |
+| Phase 3 架构与 React 工程 | ✅ | `src/RandomDraw.Glass/`（React 19.3.1、liquid-glass-react 1.1.1、Vite 5.4.21）；`GlassHostPage`、JSON bridge、本地 GlassAssets |
+| Phase 4 核心 UI 改造 | ✅（含取舍） | 真实库的面板、按钮、开关、设置/历史/重置模态、结果区、复制、快捷键；响应式样式写就但未在 v1.1 最终包逐项验证 |
+| Phase 5 性能优化与画质 | ⚠️ 部分达成 | 真实 rAF 从约 7 fps→默认 Balanced 约 46 fps；仍未达 60，有长帧；High/Ultra 留实时滤镜但未完成最终逐档实测 |
+| Phase 6 测试 | ⚠️ 部分 | 旧 68/68 通过；新增前端 5/5（bridge 与 production bundle）；大量 UI 交互为 UIA/CDP 手工验收，无完整 React DOM E2E |
+| Phase 7 发布 | ✅ | 最终签名 MSIX、安装、Idle→抽 29→重启历史保留；文档、证据、已知问题落盘；待 git commit |
 
-## 修改文件
+## 已完成（关键事实）
 
-- Phase 0 仅新增上述三份文档；无应用代码、无测试/项目配置、无依赖变更、无证书/MSIX 改动。Phase 2 的原型代码与证据将放在 `prototype/RandomDraw.GlassLab`，不混入 `src/RandomDraw.App`。
+- [x] 基线审计：v1.0 源码 21 个 App 源文件；HEAD 654331e；`dotnet test` 68/68；Release 0 警告/0 错误；Node v26.13.1/npm 11.20/pnpm 11.22、WebView2 Runtime 159.0.4402.78 本来就在机器上（无需新装大型环境）。
+- [x] 参考库源码研究：`liquid-glass-react` 1.1.1 是 SVG filter + CSS backdrop-filter，无 WebGL；公开 props displacementScale 70、blurAmount 0.0625、saturation 140、aberrationIntensity 2、elasticity 0.15、cornerRadius 999、mode standard/polar/prominent/shader；shader 是 JS Canvas2D O(W×H) 贴图生成；组件仅鼠标、无内建键盘/ARIA/减少动效。研究细节见 RESEARCH。
+- [x] WebView2 可行性：WinUI 3 不支持透明，实测透明图仍为不透明深灰；全窗口 WebView2 方案成立。显式 `CreateWithOptionsAsync(null,userDataDir,options)` + `EnsureCoreWebView2Async(env)` 才能稳定初始化。
+- [x] 原生 Win2D GlassLab 只作为被否决的实验；其实测 CanvasControl 每两 tick 才实际 Draw 一次（30fps）而 CanvasAnimatedControl 可用，但已被弃用，不能当作交付。
+- [x] React/Vite 工程：真实 `<LiquidGlass>` 包装为 GlassSurface/GlassButton；四种材质 stage/rail/button/thick 与 tier 缩放；C#→React `state` / `frame`、React→C# `action`；可访问 id。
+- [x] 修复的 v1.1 缺陷：主按钮变暗（嵌套 `.rail-slot .glass` 规则误覆盖，改为直接子级作用域）；直接揭晓按钮在动画中被误禁用（去掉次按钮 `disabled`）；重复抽取遥测 ResultCount 原 v1 的 bug 已继承修复（v1 已修）；History 初始焦点在新 React 对话框正确落在完成；重置/设置关闭后焦点回主按钮；footer 改为真实技术栈。
+- [x] 性能优化：GlassSurface 内容移出 SVG filtered `.glass`（glass-overlay）；Tile `React.memo`；Lite/Balanced rolling/paused 暂时撤下 `.glass__warp` 的 filter+backdrop-filter（静止恢复，High/Ultra 保持实时）。测量：production 基线 12 帧/1602ms≈7.2fps → 最终 70 帧/1502ms avg21.77ms≈46fps；C# tick 18.74ms，P95 31.14ms，max 34ms；未触发降档。
+- [x] 最终打包与验收：`RandomDraw_1.1.0.0_x64.msix` 安装 Status Ok、Developer 签名；Explorer AUMID 启动 PID 7964 → 抽取 29 → 优雅关闭重启 PID 10992 → 历史仍显示 29（1 条）。最终包中 dev flags 已删，加载打包资源而非 dev server；截图 `evidence/liquid-glass-v11-final-idle/result/history.png`。
+- [x] 清理：验证后 Vite preview 后台 job 已终止；最终源码 `GlassHostPage` 仅保留 `--force-renderer-accessibility`，无 CDP/Vite flags；`DrawAnimator` Note 改为 `C# CompositionTarget.Rendering tick cadence; not WebView2 paint cadence or a GPU timestamp.`
+
+## 修改/新增文件（v1.1）
+
+- 新增 `src/RandomDraw.Glass/`：`package.json`、`package-lock.json`、`vite.config.js`、`index.html`、`src/{App,Rail,Stage,Dialogs,Icons,glass}.jsx`、`src/{bridge,main}.js`、`src/index.css`、`tests/{bridge,artifacts}.test.mjs`。
+- 新增 `src/RandomDraw.App/GlassAssets/`（生产打包的 index.html + JS/CSS）与 `GlassHostPage.xaml(.cs)`。
+- 改 `src/RandomDraw.App/RandomDraw.App.csproj`（GlassAssets content、Win2D refs 早先已有）、`MainWindow.xaml.cs`（导航 GlassHostPage）、`Package.appxmanifest`（1.1.0.0；uap10 TrustLevel/RuntimeBehavior）、`Animations/DrawAnimator.cs`（Note 说明）、根 `.gitignore`（node_modules）。
+- 新/改文档：README、本文件、LIQUID_GLASS_IMPLEMENTATION.md、LIQUID_GLASS_AUDIT.md（文首增补）、LIQUID_GLASS_RESEARCH.md（文首增补）、旧文档追加 v1.1 提示。
+- 未改随机核心 `src/RandomDraw.Core`、布局/时间线 `src/RandomDraw.Rendering`（源码与测试保持）。
+- 旧 `MainPage.xaml(.cs)`、Win2D TilePlateRenderer、Design.xaml 仍编译保留，但不再被 MainWindow 导航显示。
 
 ## 测试结果
 
 | 项 | 结果 |
-|---|---|
-| 原有 xUnit | 68 / 68 通过，0 失败、0 跳过（v1.0.0 基线，未改代码） |
-| Release x64 build | 成功；0 warnings / 0 errors（增量约 65 s） |
-| 已安装包 | RandomDraw.Desktop 1.0.0.0，Developer 签名，Status Ok；已启动 |
-| 新玻璃效果原型 | **进行中**：先创建独立 `prototype/RandomDraw.GlassLab`，用 Win2D 内置 displacement/blur 效果实测折射链路与帧成本；尚无结果 |
-| WebView2/React 原型 | 未开始；Phase 0 未安装任何 npm 包 |
-| 新方案性能 | **没有新实测数据**；不把文档中的工程估计当实测 |
+| --- | --- |
+| `.NET` xUnit（v11） | **68 / 68 通过**（Core 29 + Rendering 39），0 失败、0 跳过；见 `evidence/v11-dotnet-tests.txt` |
+| 前端 `npm test` | **5 / 5 通过**（bridge 3 + production bundle 结构 2）；见 `evidence/v11-frontend-tests.txt` |
+| Release package | `winapp package` 成功，MSIX 35,325,876 字节，Valid（CN=RandomDrawDev）；见 `LIQUID_GLASS_IMPLEMENTATION.md` |
+| 最终安装包冒烟 | 干净安装→Idle→点击抽取 29→CloseMainWindow→Explorer 重启→历史记录仍为 29（1 条）；过程可复核 |
+| 生产 bundle 交互验收 | 默认/单抽/三连抽/允许重复/校验/暂停冻结/继续/直接揭晓/重置确认/设置取消与应用/减少动效/历史清空/复制/Ctrl 快捷键/焦点恢复均通过（生产预览 + CDP） |
+| 性能 | Idle rAF≈59.9fps；最终 Balanced 动画 rAF avg21.77ms≈46fps（P95 33.6、max 200.2ms）；C# tick≈54.6/s；**未达 60** |
+| 未验证 | High/Ultra/Lite 最终包逐档性能；Intel HD530/UHD630；高 DPI；手机形态；数小时 soak；完整浏览器 E2E 自动测试 |
 
-## 未解决问题 / 决定点
+## 未解决问题
 
-1. **当前验证路线**：按研究文档推荐 B（WinUI 3 + Win2D 原生光学层）先做独立原型；暂不在生产引入 React/WebView2。如原型证明视觉或性能不达标，再向用户说明限制并评估 A/C 小实验，不能在未获同意时切换技术栈。
-2. **“受控背景”边界**：原生路线由 Win2D 绘制背景/氛围场景，玻璃对其纹理做真实像素位移；不是任意 XAML/桌面/字盘像素的屏幕折射。若用户要求连 44 字盘也作为折射源，属于额外实验项，需另行验证，不能默认承诺。
-3. 新材质性能未知：`DisplacementMapEffect` 等在新旧 GPU 上的视觉质量/帧成本/内存仍待 Phase 2 原生原型实测。v1.0.0 的 57–59 fps 是 UI 线程 cadence，不是 GPU 时间，也不是新方案结论。
-4. 现有 UX 债：History 有记录时初始焦点仍在“清空记录”；ContentDialog 按钮 32px 未达 44px 目标——计划在 Phase 4 一并修。
-5. 仍未验证的目标范围：Intel HD 530/UHD 630、150% DPI、数小时老化、GPU 时间/显存/温度。
+1. 60fps 未达；High/Ultra 保留完整实时滤镜时本机可能大幅掉帧/自适应降档；Lite/Balanced 动画中撤滤镜是视觉折衷，不是完整实时折射。
+2. v1.1 可见界面不再有 Win2D 字盘（WebView2 透明性限制 + 用户选择真实库；已在 README/实现文档明确）。
+3. 遥测只记录 C# tick；真实 WebView rAF 只在验收脚本测量，未持久化；自适应降档阈值仍按 C# tick。
+4. 前端自动化覆盖有限（bridge/产物结构）；大量 UI 交互用一次性 CDP/UIA 验证，不在 `npm test` 中。
+5. 最终包仅完成默认路径冒烟；完整交互矩阵在相同生产 bundle 的 preview 模式验证，未在最终包逐项重跑。
+6. 旧自签证书、D3D/GPU 时间戳未测、大边界未做 UI 压测等见 `KNOWN_ISSUES.md`。
 
-## 下一项具体任务（现在执行）
+## 下一项具体任务
 
-- **Phase 2 — 独立原型**：新建 `prototype/RandomDraw.GlassLab`（WinUI 3 + Win2D，**不改 `src/RandomDraw.App`**），验证路线 B：
-  1. 先按固定协议重采 v1.0.0 的正式稳态基线（idle/交互/内存/CPU/首帧时间）；
-  2. 原型渲染受控 Win2D 背景 + Clear / Regular / Thick 玻璃卡 + Interactive 按钮或控制面板 + 至少一次 ContentDialog 玻璃承载试验；
-  3. 输出截图前后对比、帧节拍原始数据、WS/Private/CPU、GC、10 分钟稳定性与 1280×720/resize 检查；
-  4. 按研究文档 §6 的暂定 Go/No-Go 决策并更新本进度文件；通过后进入 Phase 3 整合，未通过则先优化或如实汇报限制与最小替代。
+本轮交付已完成并停止；后续若要继续：
 
-## 关键链接
-
-- 项目审计：[LIQUID_GLASS_AUDIT.md](LIQUID_GLASS_AUDIT.md)
-- 研究/技术方案：[LIQUID_GLASS_RESEARCH.md](LIQUID_GLASS_RESEARCH.md)
-- 现有基线：[PERFORMANCE.md](PERFORMANCE.md) · [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) · [KNOWN_ISSUES.md](KNOWN_ISSUES.md)
-- 既有证据：[evidence/README.md](evidence/README.md)
+1. 在目标 Intel 核显和 150% DPI 上跑最终包，测四档真实 rAF 与降档行为；
+2. 实现浏览器 rAF 统计回传 C# 遥测并基于真实帧时间调整 tier fallback（GPU 方向或更激进的内容隔离）；
+3. 补齐 Playwright/WebView2 E2E 与可重复性能脚本，更新证据索引，清理/归档 `prototype/`（当前为未提交实验目录）。

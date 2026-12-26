@@ -12,4 +12,6 @@ TestResults/
 *.appx
 *.appxbundle
 *.log
+!docs/evidence/weblab-startup.log
 artifacts/
+**/node_modules/

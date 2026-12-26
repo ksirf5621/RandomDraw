@@ -5,6 +5,8 @@
 - 基线：`main` @ `654331e`（v1.0.0）。项目审计见 [LIQUID_GLASS_AUDIT.md](LIQUID_GLASS_AUDIT.md)，进度见 [LIQUID_GLASS_PROGRESS.md](LIQUID_GLASS_PROGRESS.md)。
 - **结论先行：推荐路线 B（WinUI 3 原生控件 + Win2D 光学玻璃层），不在生产中引入 React/WebView2。** 本机确有 Node、pnpm 和 WebView2 Runtime；不选它的是由于透明合成、参考库实现和本机性能/维护成本，而不是环境装不上或排斥 React。Phase 2 先做独立原型实测，未经确认不开始主界面重构。
 
+> **后续决定与实测（已取代本页的路线 B 推荐）**：用户明确要求“不是还原复刻,是使用它的库”，因此实际使用 `liquid-glass-react`；原生 Win2D 原型被否决。后续 WebView2 实测确认 WinUI 3 的 WebView2 无法透明叠加，最终采用全窗口不透明 WebView2 + React 19 + 真实库（C# 保留随机/业务权威）；无参 `EnsureCoreWebView2Async` 的 native crash 与显式 `CreateWithOptionsAsync` 的可行路径、真实 rAF 性能（约 7→46 fps，未达 60）与四档折衷，见 [LIQUID_GLASS_IMPLEMENTATION.md](LIQUID_GLASS_IMPLEMENTATION.md)。本文件对参考库源码、props 与公式的事实研究仍然有效；路线评分与“无需 React”的结论仅作为 Phase 0 历史记录。
+
 ## 1. 研究范围、方法与证据等级
 
 | 已做 | 证据 |

@@ -1,0 +1,17 @@
+﻿
+> randomdraw-glass@1.1.0 test
+> node --test tests/bridge.test.mjs tests/artifacts.test.mjs
+
+✔ the production build is self-contained and references local hashed assets (7.3312ms)
+✔ the bundle contains the real liquid-glass-react surface, accessible control ids, and tier-aware fallbacks (5.0139ms)
+✔ the WebView2 message channel is attached once and actions are JSON envelopes (3.3159ms)
+✔ state messages reach current and late subscribers; malformed messages are ignored (2.9812ms)
+✔ frame messages are published only to active frame subscribers (0.5578ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 254.7413

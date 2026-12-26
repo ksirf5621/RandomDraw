@@ -2,6 +2,8 @@
 
 > 最后更新：2026-12-26（UTC+8）  
 > 当前状态：**Phase 0–7 的本机交付完成**。最终 MSIX 已构建、安装、冒烟；完整测试 68/68；文档与证据已落盘。未达目标与未验证设备见下方“后续 / 未完成”，不要把它们当作已完成。
+>
+> **v1.1.0 Liquid Glass 增补（2026-12-26 晚）**：v1.0 任务表保留为历史。v1.1 已完成：真实 `liquid-glass-react`（React 19 + WebView2 全窗口 UI，C# 保持权威）、四档设置入口与减少动效、历史/设置/重置模态、快捷键/焦点、最终 MSIX 1.1.0.0（35,325,876 字节，SHA-256 `F7EF…B601`）干净安装并验证抽 29→重启历史保留；.NET 68/68，前端 5/5。**未完全达成**：真实 rAF 约 46 fps（未达 60）、High/Ultra 最终逐档性能、Intel 核显、v1.1 高 DPI/小窗口、完整浏览器 E2E、浏览器 rAF 遥测写回；Win2D 字盘不在 v1.1 可见界面。详见 [LIQUID_GLASS_IMPLEMENTATION.md](LIQUID_GLASS_IMPLEMENTATION.md)、[LIQUID_GLASS_PROGRESS.md](LIQUID_GLASS_PROGRESS.md)。
 
 ## 阶段总览
 

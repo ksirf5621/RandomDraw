@@ -1,5 +1,7 @@
 # RandomDraw 架构
 
+> **v1.1.0 增补（当前交付）**：v1.1 的当前可见架构改为 **WinUI 3 壳 → `GlassHostPage`（WebView2）→ React 19 + 真实 liquid-glass-react（本地 GlassAssets）**，通过 JSON bridge 向 C# `MainViewModel` / `DrawAnimator` / `RandomDraw.Core` 发送 action 并接收 state/frame。C# 仍是随机、会话、历史、设置唯一权威。本文以下为 v1.0 Win2D 架构（旧 `MainPage`/TilePlateRenderer 仍编译但不再导航显示）；v1.1 详细数据流、协议、代码位置与限制见 [LIQUID_GLASS_IMPLEMENTATION.md](LIQUID_GLASS_IMPLEMENTATION.md) 第 2–3 节。
+
 ## 1. 总览
 
 ```text

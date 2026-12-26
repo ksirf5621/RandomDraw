@@ -26,7 +26,7 @@ public sealed partial class MainWindow : Window
         AppWindow.SetIcon("Assets/AppIcon.ico");
         ConfigureWindow();
 
-        RootFrame.Navigate(typeof(MainPage));
+        RootFrame.Navigate(typeof(GlassHostPage));
     }
 
     private void ConfigureWindow()

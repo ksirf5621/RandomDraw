@@ -5,6 +5,8 @@
 - 基线：`main` @ `654331e`（`feat: deliver RandomDraw 1.0 with verified WinUI 3 release`），工作树在写入本报告前干净；已安装 `RandomDraw.Desktop 1.0.0.0`（Developer 签名，Status Ok）。
 - 约束：本阶段未修改主程序源码，未安装新依赖，未做 WebView2/React 原型。参考库研究与架构建议见 [LIQUID_GLASS_RESEARCH.md](LIQUID_GLASS_RESEARCH.md)。
 
+> **后续状态（2026-12-26 晚，已取代本页关于路线/技术的建议）**：用户随后明确要求实际使用 `liquid-glass-react`，而不是原生复刻。原生 Win2D 路线 B 原型因此弃用；最终实现采用 **WinUI 3 宿主 + 全窗口不透明 WebView2 中的 React 19 + 真实 liquid-glass-react 1.1.1**，C# 继续保持随机/业务权威。因此本文件依然有效的是对 v1.0 事实、约束与风险的审计；其中“不应把字盘改写为 React/DOM / 不引入 React”的方案结论已被用户决策取代。最终交付、真实性能与已知限制见 [LIQUID_GLASS_IMPLEMENTATION.md](LIQUID_GLASS_IMPLEMENTATION.md)。
+
 ## 1. 结论摘要
 
 1. **v1.0.0 是可继续演进的稳定基线**：68/68 单元测试通过，Release x64 构建 0 警告 / 0 错误，已安装包可正常启动。随机、历史、设置、遥测和 44 块字盘的现有实现不需要为了玻璃效果重写。

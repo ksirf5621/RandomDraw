@@ -2,6 +2,8 @@
 
 本文只列出未在最终交付前解决或未完成实测的事项；已完成的功能和测量见 [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) 与 [PERFORMANCE.md](PERFORMANCE.md)。
 
+> **v1.1.0 增补（当前版本）**：v1.1 的已知问题以 [LIQUID_GLASS_IMPLEMENTATION.md](LIQUID_GLASS_IMPLEMENTATION.md) 第 7 节为准：真实 WebView rAF ≈46 fps 未达 60；High/Ultra/Lite 未在最终包逐档实测；Lite/Balanced 动画中暂时撤下 SVG/backdrop 滤镜；Win2D 字盘不再显示（WinUI3 WebView2 不支持透明，最终采用全窗口 React 库 UI）；自适应降档仍依据 C# tick；真实 rAF 遥测未写回、无完整 React E2E、未测 Intel/高 DPI/长时稳定。v1.1 的新 React 历史对话框初始焦点正确落在“完成”，旧 v1 “清空记录抢焦点”和按钮 32px 问题在新界面不复现；下面 1–3 条属于 v1.0 Win2D UI 的历史记录。
+
 ## 交互与视觉遗留
 
 1. **有历史记录时，历史对话框的初始焦点落在「清空记录」**。空历史时初始焦点正确落在「完成」。我们尝试过在 `Opened`/`ShowAsync` 后用 `Focus()` 把焦点移到安全按钮，但实测在 30+ 条记录时仍被 ContentDialog 的首次焦点逻辑抢占。清空需要再一次点击「清空」确认，因此不是一键误删，但键盘/读屏用户的初始焦点不够理想。相关代码在 `src/RandomDraw.App/MainPage.xaml.cs` 的 `ShowHistoryDialogAsync`；`Status`: 未解决。
@@ -28,4 +30,3 @@
 2. **Release trimming 已禁用。** 模板默认的 ILLink/PublishTrimmed 会让 Win2D `CanvasControl` 启动崩溃（0xE0434352 / 80070002 / 退出码 -1073741189 类症状）；Debug 未裁剪版本渲染正常。最终无条件 `<PublishTrimmed>false</PublishTrimmed>`，`PublishReadyToRun=true` 保留。代价是分发体积较大（MSIX 约 35 MB）。
 3. **当前机器上启用了 Developer Mode 并信任了本地开发证书。** 这是经用户确认的最小工具链安装方案的一部分：`AppModelUnlock` 两个 DWORD 置 1，证书加入 CurrentUser TrustedPeople 与 LocalMachine Root。没有修改驱动、GPU 设置或其他系统调优。
 4. **网络搜索工具限制（环境）**：`web_search` 工具在本环境曾返回 HTTP 402；研究用官方文档通过 `web_fetch`/其他引擎读取。与本应用运行无关，应用本身不需要网络。
-

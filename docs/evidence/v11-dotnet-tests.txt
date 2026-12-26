@@ -1,0 +1,4 @@
+﻿C:\Users\ksirf\Documents\deepseek-harness\default-workspace\RandomDraw\tests\RandomDraw.Tests\bin\Release\net10.0\RandomDraw.Tests.dll (.NETCoreApp,Version=v10.0)的测试运行
+总共 1 个测试文件与指定模式相匹配。
+
+已通过! - 失败:     0，通过:    68，已跳过:     0，总计:    68，持续时间: 799 ms - RandomDraw.Tests.dll (net10.0)

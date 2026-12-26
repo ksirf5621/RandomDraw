@@ -1,5 +1,7 @@
 # RandomDraw 使用说明
 
+> **v1.1.0 更新**：从 1.1.0 起界面由真实 `liquid-glass-react` + React UI 呈现（Liquid Glass Edition）；文中的范围、数量、模式、快捷键、保存位置与核心交互仍然适用。历史对话框初始焦点改为“完成”；历史/设置/重置为新的自绘模态。四档选项保留 Auto/Lite/Balanced/High/Ultra，但动画性能折衷（Lite/Balanced 在动画中暂时撤下折射滤镜）与实测结果见 [LIQUID_GLASS_IMPLEMENTATION.md](LIQUID_GLASS_IMPLEMENTATION.md)。
+
 ## 启动与默认状态
 
 从开始菜单打开 **RandomDraw**。首次进入时：

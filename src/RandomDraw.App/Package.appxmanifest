@@ -10,7 +10,7 @@
   <Identity
     Name="RandomDraw.Desktop"
     Publisher="CN=RandomDrawDev"
-    Version="1.0.0.0" />
+    Version="1.1.0.0" />
 
   <Properties>
     <DisplayName>RandomDraw</DisplayName>

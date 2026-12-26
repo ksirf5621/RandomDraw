@@ -346,7 +346,7 @@ public sealed class DrawAnimator : IDisposable
             WasAdaptivelyReduced = _degradeEvents > 0,
             Note = skipped
                 ? "Direct reveal via skip; cadence excludes paused segments."
-                : "UI-thread frame cadence sample between delivered CompositionTarget.Rendering frames; not a GPU timestamp.",
+            : "C# CompositionTarget.Rendering tick cadence; not WebView2 paint cadence or a GPU timestamp.",
         };
 
         // Clear before invoking so a handler can immediately Begin the next reveal.

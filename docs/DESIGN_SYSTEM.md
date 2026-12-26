@@ -4,6 +4,8 @@
 >
 > 实现权威：`src/RandomDraw.App/Themes/Design.xaml` 与 `src/RandomDraw.App/Rendering/TilePlateRenderer.cs`。本文记录可执行的规范与审查结果，与代码一起维护。
 
+> **v1.1.0 Liquid Glass 增补（当前交付）**：本文是 v1.0 Meridian Case / Win2D 设计系统。v1.1 保留色板、字体与数字优先原则，改由 React CSS 实现，并用真实 `liquid-glass-react` 取代 Acrylic/静态渐变面板；四玻璃基础材质（stage/rail/button/thick）参数、四档倍率、减少动效、Lite/Balanced 动画中暂时撤滤镜的折衷及实际截图见 [LIQUID_GLASS_IMPLEMENTATION.md](LIQUID_GLASS_IMPLEMENTATION.md) 第 3 节；v1.1 样式权威为 `src/RandomDraw.Glass/src/index.css` 与 `glass.jsx`。
+
 ## 1. 设计原则
 
 1. **数字即主体。** 字盘占据主要面积；范围、数量和模式收进右侧窄栏，不使用大卡片堆叠。

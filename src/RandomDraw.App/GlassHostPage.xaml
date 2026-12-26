@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="RandomDraw_App.GlassHostPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="#0A0C0E"
+    RequestedTheme="Dark">
+    <Grid x:Name="HostRoot" Background="#0A0C0E">
+        <WebView2
+            x:Name="GlassWebView"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch" />
+
+        <Grid
+            x:Name="HostErrorPanel"
+            Background="#0A0C0E"
+            Visibility="Collapsed">
+            <StackPanel
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                MaxWidth="520"
+                Spacing="10">
+                <TextBlock
+                    Text="无法点亮光路"
+                    Foreground="#ECEEF0"
+                    FontFamily="Segoe UI Variable Display"
+                    FontSize="24"
+                    FontWeight="SemiBold"
+                    HorizontalAlignment="Center" />
+                <TextBlock
+                    Text="玻璃界面未能载入。请确认系统已安装 Microsoft Edge WebView2 Runtime，然后重新启动 RandomDraw。"
+                    Foreground="#BAC1C8"
+                    FontSize="13"
+                    TextWrapping="Wrap"
+                    TextAlignment="Center" />
+                <TextBlock
+                    x:Name="HostErrorText"
+                    Foreground="#C4AB84"
+                    FontSize="11"
+                    TextWrapping="Wrap"
+                    TextAlignment="Center"
+                    IsTextSelectionEnabled="True" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Page>

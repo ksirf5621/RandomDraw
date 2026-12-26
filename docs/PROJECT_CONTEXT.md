@@ -2,6 +2,8 @@
 
 > 状态日期：2026-12-26（UTC+8）  
 > 当前状态：**Phase 0–7 的本机开发与交付已完成**。签名 MSIX 已构建、安装并实测；设计、架构、开发、性能、使用说明和已知问题均已落盘。未达成的目标与未验证的设备边界保留在 `KNOWN_ISSUES.md` 与 `PERFORMANCE.md`，没有用“已完成”掩盖它们。
+>
+> **v1.1.0 Liquid Glass Edition（当前交付，2026-12-26 晚）**：按用户要求实际使用 `liquid-glass-react` 1.1.1；新界面为 WinUI 3 宿主 + 全窗口不透明 WebView2 + React 19，C# 保持随机/业务权威。最终包 `RandomDraw_1.1.0.0_x64.msix`（35,325,876 字节，SHA-256 `F7EF823EAE8D779083C53F47E9B1DFF50025E8FB0D50E0A4910241241605B601`）已干净安装并验证抽取 29、重启后历史保留；.NET 68/68 + 前端 5/5 测试通过。真实 WebView rAF 约 46 fps（未达 60）；Win2D 字盘不再显示；完整说明见 [LIQUID_GLASS_IMPLEMENTATION.md](LIQUID_GLASS_IMPLEMENTATION.md) 与 [LIQUID_GLASS_PROGRESS.md](LIQUID_GLASS_PROGRESS.md)。本文以下内容主要是 v1.0 基线，v1.1 现状以新文档为准。
 
 ## 产品与最终结果
 

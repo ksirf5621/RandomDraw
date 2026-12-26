@@ -1,0 +1,56 @@
+18:52:27.125 App ctor begin
+18:52:27.197 ENV_TYPE Microsoft.Web.WebView2.Core.Projection, Version=1.0.3719.77, Culture=neutral, PublicKeyToken=2a8ab48044d2601e | C:\Program Files\WindowsApps\RandomDraw.WebLab_1.0.0.0_x64__3zq4vsfmbcxh4\Microsoft.Web.WebView2.Core.Projection.dll
+18:52:27.200 ENV_METHOD I As[I]()
+18:52:27.201 ENV_METHOD Windows.Foundation.IAsyncOperation`1[Microsoft.Web.WebView2.Core.CoreWebView2Environment] CreateAsync()
+18:52:27.202 ENV_METHOD Windows.Foundation.IAsyncOperation`1[Microsoft.Web.WebView2.Core.CoreWebView2Environment] CreateWithOptionsAsync(System.String, System.String, Microsoft.Web.WebView2.Core.CoreWebView2EnvironmentOptions)
+18:52:27.205 ENV_METHOD System.String GetAvailableBrowserVersionString()
+18:52:27.205 ENV_METHOD System.String GetAvailableBrowserVersionString(System.String)
+18:52:27.206 ENV_METHOD Int32 CompareBrowserVersionString(System.String, System.String)
+18:52:27.206 ENV_METHOD System.String GetAvailableBrowserVersionString(System.String, Microsoft.Web.WebView2.Core.CoreWebView2EnvironmentOptions)
+18:52:27.206 ENV_METHOD Microsoft.Web.WebView2.Core.CoreWebView2Environment FromAbi(IntPtr)
+18:52:27.207 ENV_METHOD Boolean op_Equality(Microsoft.Web.WebView2.Core.CoreWebView2Environment, Microsoft.Web.WebView2.Core.CoreWebView2Environment)
+18:52:27.207 ENV_METHOD Boolean op_Inequality(Microsoft.Web.WebView2.Core.CoreWebView2Environment, Microsoft.Web.WebView2.Core.CoreWebView2Environment)
+18:52:27.207 ENV_METHOD Boolean Equals(Microsoft.Web.WebView2.Core.CoreWebView2Environment)
+18:52:27.207 ENV_METHOD Boolean Equals(System.Object)
+18:52:27.208 ENV_METHOD Int32 GetHashCode()
+18:52:27.208 ENV_METHOD Microsoft.Web.WebView2.Core.CoreWebView2ControllerOptions CreateCoreWebView2ControllerOptions()
+18:52:27.208 ENV_METHOD Microsoft.Web.WebView2.Core.CoreWebView2SharedBuffer CreateSharedBuffer(UInt64)
+18:52:27.209 ENV_METHOD Windows.Foundation.IAsyncOperation`1[System.Collections.Generic.IReadOnlyList`1[Microsoft.Web.WebView2.Core.CoreWebView2ProcessExtendedInfo]] GetProcessExtendedInfosAsync()
+18:52:27.209 ENV_METHOD Microsoft.Web.WebView2.Core.CoreWebView2FileSystemHandle CreateWebFileSystemFileHandle(System.String, Microsoft.Web.WebView2.Core.CoreWebView2FileSystemHandlePermission)
+18:52:27.209 ENV_METHOD Microsoft.Web.WebView2.Core.CoreWebView2FileSystemHandle CreateWebFileSystemDirectoryHandle(System.String, Microsoft.Web.WebView2.Core.CoreWebView2FileSystemHandlePermission)
+18:52:27.210 ENV_METHOD Microsoft.Web.WebView2.Core.CoreWebView2FindOptions CreateFindOptions()
+18:52:27.210 ENV_METHOD Microsoft.Web.WebView2.Core.CoreWebView2WebResourceRequest CreateWebResourceRequest(System.String, System.String, Windows.Storage.Streams.IRandomAccessStream, System.String)
+18:52:27.211 ENV_METHOD Windows.Foundation.IAsyncOperation`1[Microsoft.Web.WebView2.Core.CoreWebView2CompositionController] CreateCoreWebView2CompositionControllerAsync(Microsoft.Web.WebView2.Core.CoreWebView2ControllerWindowReference)
+18:52:27.211 ENV_METHOD Microsoft.Web.WebView2.Core.CoreWebView2PointerInfo CreateCoreWebView2PointerInfo()
+18:52:27.212 ENV_METHOD Void add_BrowserProcessExited(Windows.Foundation.TypedEventHandler`2[Microsoft.Web.WebView2.Core.CoreWebView2Environment,Microsoft.Web.WebView2.Core.CoreWebView2BrowserProcessExitedEventArgs])
+18:52:27.213 ENV_METHOD Void remove_BrowserProcessExited(Windows.Foundation.TypedEventHandler`2[Microsoft.Web.WebView2.Core.CoreWebView2Environment,Microsoft.Web.WebView2.Core.CoreWebView2BrowserProcessExitedEventArgs])
+18:52:27.213 ENV_METHOD Microsoft.Web.WebView2.Core.CoreWebView2PrintSettings CreatePrintSettings()
+18:52:27.214 ENV_METHOD System.Collections.Generic.IReadOnlyList`1[Microsoft.Web.WebView2.Core.CoreWebView2ProcessInfo] GetProcessInfos()
+18:52:27.214 ENV_METHOD Void add_ProcessInfosChanged(Windows.Foundation.TypedEventHandler`2[Microsoft.Web.WebView2.Core.CoreWebView2Environment,System.Object])
+18:52:27.214 ENV_METHOD Void remove_ProcessInfosChanged(Windows.Foundation.TypedEventHandler`2[Microsoft.Web.WebView2.Core.CoreWebView2Environment,System.Object])
+18:52:27.215 ENV_METHOD Microsoft.Web.WebView2.Core.CoreWebView2ContextMenuItem CreateContextMenuItem(System.String, Windows.Storage.Streams.IRandomAccessStream, Microsoft.Web.WebView2.Core.CoreWebView2ContextMenuItemKind)
+18:52:27.215 ENV_METHOD Windows.Foundation.IAsyncOperation`1[Microsoft.Web.WebView2.Core.CoreWebView2Controller] CreateCoreWebView2ControllerAsync(Microsoft.Web.WebView2.Core.CoreWebView2ControllerWindowReference, Microsoft.Web.WebView2.Core.CoreWebView2ControllerOptions)
+18:52:27.215 ENV_METHOD Windows.Foundation.IAsyncOperation`1[Microsoft.Web.WebView2.Core.CoreWebView2CompositionController] CreateCoreWebView2CompositionControllerAsync(Microsoft.Web.WebView2.Core.CoreWebView2ControllerWindowReference, Microsoft.Web.WebView2.Core.CoreWebView2ControllerOptions)
+18:52:27.216 ENV_METHOD Windows.Foundation.IAsyncOperation`1[Microsoft.Web.WebView2.Core.CoreWebView2Controller] CreateCoreWebView2ControllerAsync(Microsoft.Web.WebView2.Core.CoreWebView2ControllerWindowReference)
+18:52:27.216 ENV_METHOD Microsoft.Web.WebView2.Core.CoreWebView2WebResourceResponse CreateWebResourceResponse(Windows.Storage.Streams.IRandomAccessStream, Int32, System.String, System.String)
+18:52:27.217 ENV_METHOD Void add_NewBrowserVersionAvailable(Windows.Foundation.TypedEventHandler`2[Microsoft.Web.WebView2.Core.CoreWebView2Environment,System.Object])
+18:52:27.217 ENV_METHOD Void remove_NewBrowserVersionAvailable(Windows.Foundation.TypedEventHandler`2[Microsoft.Web.WebView2.Core.CoreWebView2Environment,System.Object])
+18:52:27.217 ENV_METHOD System.String get_BrowserVersionString()
+18:52:27.217 ENV_METHOD System.String get_FailureReportFolderPath()
+18:52:27.218 ENV_METHOD System.String get_UserDataFolder()
+18:52:27.227 App InitializeComponent done
+18:52:27.287 OnLaunched begin
+18:52:27.345 MainWindow ctor begin
+18:52:27.508 MainPage ctor begin
+18:52:27.515 MainPage ctor end
+18:52:27.516 MainWindow ctor end
+18:52:27.517 MainWindow constructed
+18:52:27.565 MainWindow activated
+18:52:27.623 MainPage_Loaded begin
+18:52:27.628 WebView2 constructed
+18:52:27.656 WebView2 added to tree
+18:52:27.659 CreateWithOptionsAsync begin dataDir=C:\Users\ksirf\AppData\Local\RandomDraw-WebLab-WebView2
+18:52:27.701 CoreWebView2Environment created
+18:52:29.637 EnsureCoreWebView2Async complete
+18:52:29.638 DefaultBackgroundColor set transparent
+18:52:29.647 NavigateToString called

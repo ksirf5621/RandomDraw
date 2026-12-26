@@ -2,6 +2,8 @@
 
 本文记录如何从源码复现测试、Release 构建与签名安装包，以及本机实际踩过的工具链问题。安装与使用见 [USAGE.md](USAGE.md)；原始环境探测见 [PHASE0_ENVIRONMENT_REPORT.md](PHASE0_ENVIRONMENT_REPORT.md)。
 
+> **v1.1.0 增补（当前构建流）**：在 v1.0 步骤前增加前端环节（Node v26.13.1）：`cd src\RandomDraw.Glass; npm install; npm test; npm run build` 生成 `src\RandomDraw.App\GlassAssets\`；再执行文中 .NET 测试/打包，把输出改为 `artifacts\RandomDraw_1.1.0.0_x64.msix`。WebView2 必须显式 `CoreWebView2Environment.CreateWithOptionsAsync(null, AppStoragePaths.Root\WebView2, options)` + `EnsureCoreWebView2Async(environment)`（无参会 native crash）；`PublishTrimmed` 保持 `false`。v1.1 最终包 SHA-256 `F7EF823EAE8D779083C53F47E9B1DFF50025E8FB0D50E0A4910241241605B601`；完整实现/验证见 [LIQUID_GLASS_IMPLEMENTATION.md](LIQUID_GLASS_IMPLEMENTATION.md)。以下工具链与签名说明仍然适用，UI 自动化部分描述的是 v1.0 WinUI 控件；v1.1 的 HTML 控件需 `winapp ui search` + 坐标点击（`inspect --interactive` 只见 WebView2 顶层容器）。
+
 ## 1. 环境基线
 
 实际用于本次开发的工具（全部安装经过确认的最小工具链）：
