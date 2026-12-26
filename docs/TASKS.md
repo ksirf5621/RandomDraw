@@ -1,7 +1,7 @@
 # RandomDraw · Tasks
 
 > 最后更新：2026-12-26（UTC+8）  
-> 当前阶段：**Phase 1 完成，Phase 2 随机核心进行中。**
+> 当前阶段：**Phase 2 随机核心完成，进入 Phase 3–4 设计研究与基础 UI。**
 
 ## 阶段总览
 
@@ -10,8 +10,8 @@
 | Phase 0 环境检查 | ✅ 完成 | `PHASE0_ENVIRONMENT_REPORT.md` |
 | E1 工具链补齐 | ✅ 完成 | .NET SDK 10.0.405、WinApp CLI 0.9.0、Windows App SDK 2.7.2；用户确认后开启开发者模式 |
 | Phase 1 项目初始化 | ✅ 完成 | 解决方案、三工程、固定依赖、Release 构建、真实启动截图与基线测试 |
-| Phase 2 随机核心 | 🔄 进行中 | 安全随机、不重复抽样、边界校验、测试与基准 |
-| Phase 3 基础 UI | ⏳ 待开始 | 主界面、数字方块、操作与设置入口；设计审查 |
+| Phase 2 随机核心 | ✅ 完成 | CryptoRandomSource、Fisher–Yates 会话、29 个测试通过、Core 微基准与证据 |
+| Phase 3 基础 UI | 🔄 进行中 | 先设计研究与渲染可行性验证，再实现主界面、数字方块、操作与设置入口；设计审查 |
 | Phase 4 设计系统与材质 | ⏳ 待开始 | DESIGN_SYSTEM.md、玻璃层与状态规范；设计审查 |
 | Phase 5 3D 与动画 | ⏳ 待开始 | 投影、抬升/翻转、揭晓、暂停/继续/中断 |
 | Phase 6 性能与适配 | ⏳ 待开始 | 四档画质、检测、分配与帧时间、低配实测 |
@@ -37,20 +37,20 @@
 - [x] 本地 Git 版本管理；根 `.gitignore` 排除 bin/obj/签名与构建产物。
 - [x] 更新 PROJECT_CONTEXT / TASKS / CHANGELOG。
 
-## Phase 2 · 随机核心（进行中）
+## Phase 2 · 随机核心（已完成）
 
-- [ ] 模型与接口：`DrawRequest`、`DrawResult`、`DrawRange`、`DrawCount`、可注入安全随机源。
-- [ ] 校验：min/max、负范围、溢出、数量 ≤ 0、不重复时数量 > 可用数量、重复模式大数量、空集合、极大范围。
-- [ ] 默认范围 1–44；抽取数量与范围大小规则明确；`RandomNumberGenerator.GetInt32` 的安全实现。
-- [ ] 不重复：Fisher–Yates 完整洗牌或经证明等效的抽样；顺序输出；重复模式不误用 shuffle。
-- [ ] 约定结果顺序、与 UI/动画无关；提供便于模拟/测试的接口。
-- [ ] 单元测试：统计与边界、重复/不重复、1 与满量、大范围、确定性、异常信息。
-- [ ] 基准工程/基准脚本：验证吞吐、分配与 GC（如实记录环境）。
-- [ ] 构建并运行测试/基准；更新三份状态文档。
+- [x] 模型与接口：`DrawRequest`（含 Mode）、`DrawResult`、`DrawValidationError`、`IRandomSource`、`CryptoRandomSource`（`RandomNumberGenerator.GetInt32`）。
+- [x] 校验：反向范围、范围超过 1,000,000、Int32 溢出、数量 ≤ 0 / > 10,000、不重复时数量 > 范围大小、未定义模式、剩余不足；异常带结构化错误码；空集合/越界源有守护。
+- [x] 默认范围 1–44、默认 1 个；`RandomDrawSession` 线程安全、与 UI/动画解耦；结果先确定。
+- [x] 不重复：升序池 + 原地 Fisher–Yates，游标跨请求延续；换范围重开一轮、换数量保持、Reset 重开；`AllowDuplicates` 独立抽样且清除不重复池。内存最多约 4 MB。
+- [x] 单元测试：`DrawRulesTests`、`RandomDrawSessionTests`、`SequenceRandomSource`、`StatisticalDistributionTests`；29/29 通过（Release，约 855 ms）。
+- [x] 加 `tests/RandomDraw.Benchmarks` 控制台并纳入解决方案；整解决方案 Release x64 重构建成功（0 错误，2 条已知的第三方 IL2104 裁剪警告）；运行结果保存 `docs/evidence/phase2-core-benchmark.txt`；随后 29/29 测试通过。
+- [x] 更新 PROJECT_CONTEXT / TASKS / CHANGELOG。已知：统计检验只是冒烟；微基准只是单次均值，非 UI FPS/目标机结论。
 
 ## Phase 3/4/5 · 待细化
 
-- [ ] 读取指定 Skill 并执行设计研究，确定视觉方向与设计 token。
+- [ ] 读取指定 Skill 实际规则并执行设计研究（`ui-ux-pro-max` 设计系统检索、`impeccable context`），确定视觉方向与设计 token。
+- [ ] 技术验证：Win2D 版本/依赖、统一 Canvas 渲染路径、3D 表现与低配降级；在实现全套 3D 前先跑通最小原型。
 - [ ] 主布局、数字方块统一渲染、控制区、设置与历史面板。
 - [ ] 可访问的按钮五态、键盘操作、数字输入校验提示、结果播报。
 - [ ] Win2D/Composition 渲染路线和关键性能验证后再规模化。

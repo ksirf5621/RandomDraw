@@ -2,6 +2,18 @@
 
 本项目变更记录。日期使用本地日期（UTC+8）。只记录已经发生并验证的事。
 
+## [0.2.0] - 2026-12-26
+
+### Phase 2 · 可验证的随机核心
+
+- 新增 `RandomDraw.Core` 模型与算法：`DrawRequest` / `DrawResult` / `DrawErrorCode` / `DrawValidationError`、`IRandomSource`、`CryptoRandomSource`（`RandomNumberGenerator.GetInt32`）、`DrawRules`、`DrawValidationException`、线程安全 `RandomDrawSession`。
+- 范围两端包含，最多 1,000,000 个值；抽取数量 1..10,000；不重复模式不能超过范围大小；允许重复可跨范围大小；所有失败请求在消耗随机数或已抽值之前拒绝。
+- 不重复模式用升序池 + 原地 Fisher–Yates；游标跨多次抽取延续，直到 Reset 或改变范围；允许重复模式每个值独立抽取并清除旧池。构造函数可注入随机源，无 UI/动画依赖。
+- 修订并扩充单元测试：边界/错误码、默认值、顺序与随机映射、跨轮不重复、Reset/换范围/换数量/切模式、百万范围、Int32 极值、坏随机源、并发单抽、卡方分布冒烟。Release 共 **29/29 通过**，耗时约 855 ms。首次运行发现 1 个新测试期望错误，修正测试后通过；核心逻辑未因此改动。
+- 新增 `tests/RandomDraw.Benchmarks`（无额外 NuGet 依赖）并加入 `RandomDraw.sln`；Core Release 微基准实测：默认轮单抽 0.925 µs/次、106.2 B/次；整轮 44 值 0.364 µs/值、10.0 B/值；1..1,000,000 抽 10（每次新池）3.73 ms/轮、约 4.0 MB/轮；允许重复单抽 0.560 µs/次；允许重复 10,000 值 0.380 µs/值。原始输出 `docs/evidence/phase2-core-benchmark.txt`。仅是 Core 单次运行均值，不代表 UI FPS 或目标 Intel 设备。
+- 整解决方案 Release x64 重构建成功（0 错误；App 裁剪阶段有 2 条来自 `Microsoft.Windows.SDK.NET.dll` 与 `WinRT.Runtime.dll` 的已知 IL2104 警告），之后再次运行测试 29/29 通过（720 ms）。
+- 更新 `PROJECT_CONTEXT.md`、`TASKS.md`、`CHANGELOG.md` 与证据索引。未引入新的渲染依赖，未开始 UI 实现。
+
 ## [0.1.0] - 2026-12-26
 
 ### Phase 1 · 工程初始化与首次真实启动
